@@ -17,6 +17,10 @@
     --desktop-width: 1024px;
 }
 
+html {
+    overflow-x: hidden;
+}
+
 body {
     font-family: "Ubuntu", Arial, sans-serif;
     margin: 0;
@@ -24,6 +28,8 @@ body {
     line-height: 1.6;
     color: var(--text);
     background: url("./images/3.png") no-repeat center center/cover;
+    overflow-x: hidden;
+    max-width: 100%;
 }
 
 body.light-theme {
@@ -124,12 +130,30 @@ a:hover {
 }
 
 .terminal {
+    position: relative;
+    overflow: hidden; /* clip the particle canvas to the terminal */
     background-color: var(--vscode-tab);
     border-radius: 5px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
     color: var(--vscode-text-color-main);
     font-family: "Courier New", Courier, monospace;
     padding: 20px;
+}
+
+/* minimal drifting particles, filling the terminal behind its content */
+#terminal-aura {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* keep terminal content above the particle canvas */
+.terminal-header,
+.terminal-body {
+    position: relative;
+    z-index: 1;
 }
 
 .terminal-header {
@@ -255,6 +279,75 @@ a:hover {
 
 .theme-toggle i {
     font-size: 1.5em;
+}
+
+/* ============================================================
+   INTRO OVERLAY + CHAKRA PARTICLES (Naruto Uzumaki themed)
+   ============================================================ */
+
+/* Full-screen intro overlay */
+#intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background:
+        radial-gradient(
+            circle at center,
+            #2d2b55 0%,
+            #1e1e3f 55%,
+            #14142b 100%
+        );
+    overflow: hidden;
+}
+
+#intro-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Logo centered via transform so GSAP x/y offsets stay relative to center */
+#intro-logo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 200px;
+    height: 200px;
+    margin: -100px 0 0 -100px; /* pull back by half its size = true center */
+    opacity: 0;
+    z-index: 2;
+    will-change: transform;
+    filter: drop-shadow(0 0 18px rgba(255, 98, 140, 0.5));
+}
+
+#intro-name {
+    position: absolute;
+    top: calc(50% + 150px);
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: "Ubuntu", sans-serif;
+    font-weight: 700;
+    font-size: 2.4em;
+    letter-spacing: 2px;
+    color: var(--text);
+    opacity: 0;
+    transform: translateY(20px);
+    text-shadow: 0 0 18px rgba(165, 153, 233, 0.7);
+    z-index: 2;
+}
+
+@media (max-width: 600px) {
+    #intro-logo {
+        width: 140px;
+        height: 140px;
+        margin: -70px 0 0 -70px;
+    }
+    #intro-name {
+        top: calc(50% + 110px);
+        font-size: 1.5em;
+    }
 }
 
 @media (max-width: 600px) {
