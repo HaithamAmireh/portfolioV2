@@ -1,313 +1,194 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Haitham Amireh - Portfolio</title>
-        <link rel="stylesheet" href="styles.css" />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap"
-            rel="stylesheet"
-        />
-        <link rel="icon" href="images/favicon.ico" type="image/x-icon" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Haitham Amireh - Portfolio</title>
+    <meta name="description" content="Haitham Hani Amireh, Senior DevOps professional. Skills, projects and contact details." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Bowlby+One&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preload" as="image" href="images/hero/body.webp" />
+    <link rel="icon" href="images/favicon.ico" type="image/x-icon" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="wallpaper" aria-hidden="true"></div>
+    <div class="dropper" aria-hidden="true">
+      <svg viewBox="-36 -36 72 80"><ellipse cx="0" cy="12" rx="9" ry="14"/><circle cx="0" cy="-7" r="7"/><path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M-5-6L-20-16L-22-34M5-6L20-16L22-34M-6-2L-25-6L-34-20M6-2L25-6L34-20M-6 3L-25 8L-32 24M6 3L25 8L32 24M-5 8L-18 20L-20 40M5 8L18 20L20 40"/></svg>
+    </div>
 
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-        <script src="script.js" defer></script>
-    </head>
+    <main>
+      <section id="hero">
+        <svg class="web" data-web="top-right" aria-hidden="true"></svg>
+        <svg class="web" data-web="bottom-left" aria-hidden="true"></svg>
 
-    <body>
-        <!-- Hero Section -->
-        <section id="hero">
-            <div class="hero-content">
-                <img src="images/naruto.png" alt="Work_Ninja" />
-                <div class="hero-text">
-                    <h1><b id="prefix-name">|</b>Haitham Hani Amireh</h1>
-                    <p>
-                        A Senior DevOps professional with over four years of
-                        experience working with high-profile US-based clients,
-                        including <b>Forbes</b>, <b>Bloomberg</b>, and
-                        <b>CDS Global</b>. Currently employed at <b>Eon Dental</b>. My expertise includes
-                        <i
-                            >infrastructure automation, Linux server setup,
-                            monitoring, CI/CD, scripting, and patch
-                            management.</i
-                        >
-                        Additionally, I bring a strong foundation in software
-                        development, enabling me to deliver efficient solutions
-                        tailored to complex needs.
-                    </p>
-                </div>
-            </div>
-        </section>
-        <!-- Skills Section -->
-        <section id="skills">
-            <h2>Skills</h2>
-            <div class="terminal" id="interactive-terminal">
-                <div class="terminal-header">
-                    <div class="buttons">
-                        <span class="close"></span>
-                        <span class="minimize"></span>
-                        <span class="maximize"></span>
-                    </div>
-                    <div class="title">Terminal</div>
-                </div>
-                <div class="terminal-body">
-                    <p class="sh">
-                        <span class="command">haitham@portfolio:~$</span>
-                        echo $HAITHAM_SKILLS_DEVOPS
-                    </p>
-                    <div class="output">
-                        <ul>
-                            <li>AWS</li>
-                            <li>Cloud Computing</li>
-                            <li>CI/CD</li>
-                            <li>Jenkins</li>
-                            <li>Docker</li>
-                            <li>Linux</li>
-                            <li>Grafana</li>
-                            <li>Terraform</li>
-                            <li>GitHub Actions</li>
-                            <li>Bitbucket Pipelines</li>
-                        </ul>
-                    </div>
-                    <p></p>
+        <div class="hero-text">
+          <h1><span>Haitham</span> <span>Hani Amireh</span></h1>
+          <p class="bio">
+            A Senior DevOps professional with over four years of experience working with
+            high-profile US-based clients, including <b>Forbes</b>, <b>Bloomberg</b>, and
+            <b>CDS Global</b>. Currently employed at <b>Eon Dental</b>. My expertise includes
+            infrastructure automation, Linux server setup, monitoring, CI/CD, scripting, and
+            patch management. Additionally, I bring a strong foundation in software development,
+            enabling me to deliver efficient solutions tailored to complex needs.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="#projects">See projects</a>
+            <a class="btn" href="Haitham_Hani_Amireh_Resume_2025.pdf" target="_blank" rel="noopener">Open CV</a>
+          </div>
+        </div>
 
-                    <p class="sh">
-                        <span class="command">haitham@portfolio:~$</span>
-                        echo $HAITHAM_SKILLS_PROGRAMMING
-                    </p>
-                    <div class="output">
-                        <ul>
-                            <li>HTML</li>
-                            <li>CSS</li>
-                            <li>JavaScript</li>
-                            <li>Python</li>
-                            <li>Bash</li>
-                        </ul>
-                    </div>
-                    <p class="sh">
-                        <span class="command">haitham@portfolio:~$</span>
-                        echo $HAITHAM_SKILLS_TOOLS
-                    </p>
-                    <div class="output">
-                        <ul>
-                            <li>Git</li>
-                            <li>VIM</li>
-                        </ul>
-                    </div>
-                    <p class="sh">
-                        <span class="command">haitham@portfolio:~$</span>
-                        echo $HAITHAM_SKILLS_LANGUAGES
-                    </p>
-                    <div class="output">
-                        <ul>
-                            <li>Arabic</li>
-                            <li>English</li>
-                        </ul>
-                    </div>
-                    <p class="sh">
-                        <span class="command">haitham@portfolio:~$</span>
-                        echo $HAITHAM_SKILLS_IMPORTANT
-                    </p>
-                    <div class="output">
-                        <ul>
-                            <li>Professional Googler</li>
-                            <li>AI User, not an AI Abuser</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <svg class="bust" viewBox="0 0 1122 1402" role="img" aria-label="Cartoon hero in a red mask and a blue hoodie with a red swirl badge, waving and saying: Hey, I'm Haitham!">
+          <image href="images/hero/body.webp" width="1122" height="1402"/>
+          <circle class="glow" cx="761" cy="796" r="80"/>
+          <g transform="translate(761 796)"><path class="swirl" d="M3.5 0.0L4.0 0.7L4.3 1.7L4.4 2.7L4.2 3.9L3.8 5.0L3.1 6.1L2.0 7.1L0.7 7.9L-0.8 8.5L-2.5 8.7L-4.3 8.6L-6.1 8.1L-7.9 7.3L-9.6 6.0L-11.0 4.3L-12.2 2.3L-13.0 0.1L-13.3 -2.4L-13.1 -5.0L-12.5 -7.6L-11.3 -10.2L-9.5 -12.5L-7.3 -14.5L-4.7 -16.2L-1.7 -17.3L1.5 -17.9L5.0 -17.8L8.4 -17.1L11.7 -15.7L14.8 -13.7L17.6 -11.0L19.8 -7.8L21.5 -4.2L22.4 -0.2L22.6 4.0L22.0 8.3L20.6 12.5L18.4 16.4L15.4 20.0L11.7 22.9L7.4 25.2L2.7 26.7L-2.3 27.3L-7.4 27.0L-12.5 25.7L-17.3 23.4L-21.7 20.2L-25.5 16.2L-28.6 11.4L-30.7 6.1L-31.9 0.4L-31.9 -5.6L-30.9 -11.5L-28.7 -17.3L-25.5 -22.6L-21.2 -27.4L-16.1 -31.3L-10.2 -34.3L-3.8 -36.1L2.9 -36.8L9.7 -36.1L16.4 -34.2L22.8 -31.1L28.5 -26.8L33.4 -21.4L37.3 -15.1L40.0 -8.1L41.3 -0.6L41.3 7.0L39.8 14.7L36.9 22.0L32.7 28.8L27.2 34.7L20.6 39.6L13.1 43.3L5.0 45.5L-3.5 46.2L-12.0 45.3L-20.4 42.8L-28.2 38.8"/></g>
+          <image id="hand" href="images/hero/hand.webp" width="1122" height="1402"/>
+          <g id="eyes">
+            <g transform="rotate(-10 485 290)"><g class="eye"><image href="images/hero/eye-left.webp" x="398" y="195" width="174" height="190" transform="rotate(10 485 290)"/></g></g>
+            <g transform="rotate(-10 661 215)"><g class="eye"><image href="images/hero/eye-right.webp" x="584" y="102" width="154" height="226" transform="rotate(10 661 215)"/></g></g>
+          </g>
+          <g class="bubble">
+            <path d="M190 92C300 92 372 140 372 204C372 226 364 246 350 262L404 322L296 300C266 311 230 317 190 317C80 317 8 268 8 204C8 140 80 92 190 92Z"/>
+            <text x="190" y="190">Hey, I'm</text>
+            <text x="190" y="252">Haitham!</text>
+          </g>
+        </svg>
+      </section>
 
-        <section id="projects">
-            <h2>Projects</h2>
-            <div class="projects-grid">
-                <div class="project-card">
-                    <h3>MCU</h3>
-                    <p>
-            A personal Marvel Cinematic Universe tracker. Browse every title across all phases,
-            track what you've watched, explore character connections, and follow curated watch paths.
-                    </p>
-                    <p>
-                        <strong>Technologies:</strong> HTML, CSS, JavaScript
-                        Python, GitHub Actions, Cloud(VPS),
-                        Route53.
-                    </p>
-                    <p>
-                        <a href="https://github.com/HaithamAmireh/MCU" target="_blank"
-                            >Source Code</a
-                        >
-                        |
-                        <a href="https://mcu.haithamamireh.com/" target="_blank"
-                            >Live Site</a
-                        >
-                    </p>
-                </div>
-                <div class="project-card">
-                    <h3>SoraPalette</h3>
-                    <p>
-                        a powerful and easy-to-use web app designed for
-                        designers and developers to extract and share beautiful
-                        color palettes effortlessly.
-                    </p>
-                    <p>
-                        <strong>Technologies:</strong> HTML, CSS, JavaScript
-                        Python (FastAPI), Docker, GitHub Actions, Nginx, Cloud(VPS),
-                        Route53, Openai API.
-                    </p>
-                    <p>
-                        <a href="https://github.com/HaithamAmireh/SoraPalette" target="_blank"
-                            >Source Code</a
-                        >
-                        |
-                        <a href="https://sorapalette.haithamamireh.com/" target="_blank"
-                            >Live Site</a
-                        >
-                    </p>
-                </div>
-                <div class="project-card">
-                    <h3>Apex Legends Showcase</h3>
-                    <p>
-                        An interactive web application that showcases Apex
-                        Legends characters with detailed information about their
-                        abilities, lore, and statistics. Features a responsive
-                        carousel interface with smooth navigation and detailed
-                        character profiles.
-                    </p>
-                    <p>
-                        <strong>Technologies:</strong> HTML, CSS, JavaScript,
-                        Node, Express,GitHub Actions, Nginx, Cloud(VPS), Route53,
-                        PostgreSQL.
-                    </p>
-                    <p>
-                        <a
-                            href="https://github.com/HaithamAmireh/apex-legends-showcase/tree/main" target="_blank"
-                            >Source Code</a
-                        >
-                        |
-                        <a
-                            href="https://apex-legends-showcase.haithamamireh.com/" target="_blank"
-                            >Live Site</a
-                        >
-                    </p>
-                </div>
-                <div class="project-card">
-                    <h3>IP Lookup</h3>
-                    <p>
-                        A simple chrome extension that allows users to lookup IP
-                        addresses and information about them.
-                    </p>
-                    <p><strong>Technologies:</strong> HTML, CSS, JavaScript.</p>
-                    <p>
-                        <a
-                            href="https://github.com/HaithamAmireh/ip-info-lookup-extension" target="_blank"
-                            >Source Code</a
-                        >
-                        |
-                        <a
-                            href="https://chromewebstore.google.com/detail/ip-lookup/eeccnncejmogekbigelkiibmagphcbep" target="_blank"
-                            >Extension</a
-                        >
-                    </p>
-                </div>
-                <div class="project-card">
-                    <h3>Upcoming Movies</h3>
-                    <p>
-                        A chrome extension that shows the most popular upcoming
-                        movies.
-                    </p>
-                    <p>
-                        <strong>Technologies:</strong> HTML, CSS, Javascript,
-                        AWS Lambda.
-                    </p>
-                    <p>
-                        <a
-                            href="https://github.com/HaithamAmireh/Upcoming-Movies" target="_blank"
-                            >Source Code</a
-                        >
-                        |
-                        <a
-                            href="https://chromewebstore.google.com/detail/upcoming-movies/bhbmobijnplgigilplbfcgbpihilgaai" target="_blank"
-                            >Extension</a
-                        >
-                    </p>
-                </div>
-                <div class="project-card">
-                    <h3>FAKEMAL2.0</h3>
-                    <p>
-                        A simple myanimelist clone, the website views the
-                        current new shows and the top anime and manga, hosted on
-                        AWS.
-                    </p>
-                    <p>
-                        <strong>Technologies:</strong> ReactJS, tailwindCSS, AWS
-                        S3.
-                    </p>
-                    <p>
-                        <a href="https://github.com/HaithamAmireh/fakemal2.0" target="_blank"
-                            >Source Code</a
-                        >
-                        |
-                        <a href="http://fakemalcf.haithamamireh.com/" target="_blank"
-                            >Live Site</a
-                        >
-                    </p>
-                </div>
-                <div class="project-card">
-                    <h3>Apex Legends Champions</h3>
-                    <p>An API that returns all legends with their lore.</p>
-                    <p>
-                        <strong>Technologies:</strong> HTML, CSS, Javascript,
-                        Python-FastAPI, Supabase.
-                    </p>
-                    <p>
-                        <a
-                            href="https://github.com/HaithamAmireh/apex-legends-champions" target="_blank"
-                            >Source Code</a
-                        >
-                    </p>
-                </div>
-                <div class="project-card">
-                    <h3>Advice Generator</h3>
-                    <p>
-                        A frontend mentor challenge that displays random advice
-                        in a nice way.
-                    </p>
-                    <p>
-                        <strong>Technologies:</strong> HTML, CSS, ReactJS,
-                        tailwindCSS.
-                    </p>
-                    <p>
-                        <a
-                            href="https://github.com/HaithamAmireh/advice-generator-app-main-react" target="_blank"
-                            >Source Code</a
-                        >
-                        |
-                        <a
-                            href="https://haithamamireh.github.io/advice-generator-app-main-react/" target="_blank"
-                            >Live Site</a
-                        >
-                    </p>
-                </div>
-            </div>
-        </section>
-        <!-- Contact Me Section -->
-        <section id="contact">
-            <h2>Contact Me</h2>
-            <p>
-                Email:
-                <a href="mailto:haithamamireh@gmail.com"
-                    >haithamamireh@gmail.com</a
-                >
-            </p>
-            <p>Phone: <a href="tel:+962776520394">+962776520394</a></p>
-            <p>
-                CV:
-                <a href="Haitham_Hani_Amireh_Resume_2025.pdf" target="_blank"
-                    >HaithamAmireh.pdf</a
-                >
-            </p>
-        </section>
-    </body>
+      <section id="skills">
+        <svg class="suit-bg" aria-hidden="true"></svg>
+        <h2>Skills</h2>
+        <div class="terminal">
+          <div class="terminal-bar" aria-hidden="true"><i></i><i></i><i></i><span>Terminal</span></div>
+          <div class="terminal-body">
+          <p class="cmd"><span class="prompt">haitham@portfolio:~$</span> <span class="typed">echo $HAITHAM_SKILLS_DEVOPS</span></p>
+          <ul><li>AWS</li><li>Cloud Computing</li><li>CI/CD</li><li>Jenkins</li><li>Docker</li><li>Linux</li><li>Grafana</li><li>Terraform</li><li>GitHub Actions</li><li>Bitbucket Pipelines</li></ul>
+          <p class="cmd"><span class="prompt">haitham@portfolio:~$</span> <span class="typed">echo $HAITHAM_SKILLS_PROGRAMMING</span></p>
+          <ul><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Python</li><li>Bash</li></ul>
+          <p class="cmd"><span class="prompt">haitham@portfolio:~$</span> <span class="typed">echo $HAITHAM_SKILLS_TOOLS</span></p>
+          <ul><li>Git</li><li>VIM</li></ul>
+          <p class="cmd"><span class="prompt">haitham@portfolio:~$</span> <span class="typed">echo $HAITHAM_SKILLS_LANGUAGES</span></p>
+          <ul><li>Arabic</li><li>English</li></ul>
+          <p class="cmd"><span class="prompt">haitham@portfolio:~$</span> <span class="typed">echo $HAITHAM_SKILLS_IMPORTANT</span></p>
+          <ul><li>Professional Googler</li><li>AI User, not an AI Abuser</li></ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="projects">
+        <h2>Projects</h2>
+        <svg class="strand" aria-hidden="true"><path/></svg>
+        <div class="page">
+        <article class="panel red w4">
+          <h3>MCU</h3>
+          <p>A personal Marvel Cinematic Universe tracker. Browse every title across all phases, track what you've watched, explore character connections, and follow curated watch paths.</p>
+          <p class="tech">HTML, CSS, JavaScript, Python, GitHub Actions, Cloud (VPS), Route53</p>
+          <div class="links">
+            <a href="https://github.com/HaithamAmireh/MCU" target="_blank" rel="noopener" aria-label="MCU: source code">Source code</a>
+            <a href="https://mcu.haithamamireh.com/" target="_blank" rel="noopener" aria-label="MCU: live site">Live site</a>
+          </div>
+        </article>
+        <article class="panel yellow w2">
+          <h3>SoraPalette</h3>
+          <p>A powerful and easy-to-use web app designed for designers and developers to extract and share beautiful color palettes effortlessly.</p>
+          <p class="tech">HTML, CSS, JavaScript, Python (FastAPI), Docker, GitHub Actions, Nginx, Cloud (VPS), Route53, OpenAI API</p>
+          <div class="links">
+            <a href="https://github.com/HaithamAmireh/SoraPalette" target="_blank" rel="noopener" aria-label="SoraPalette: source code">Source code</a>
+            <a href="https://sorapalette.haithamamireh.com/" target="_blank" rel="noopener" aria-label="SoraPalette: live site">Live site</a>
+          </div>
+        </article>
+        <article class="panel blue w3">
+          <h3>Apex Legends Showcase</h3>
+          <p>An interactive web application that showcases Apex Legends characters with detailed information about their abilities, lore, and statistics. Features a responsive carousel interface with smooth navigation and detailed character profiles.</p>
+          <p class="tech">HTML, CSS, JavaScript, Node, Express, GitHub Actions, Nginx, Cloud (VPS), Route53, PostgreSQL</p>
+          <div class="links">
+            <a href="https://github.com/HaithamAmireh/apex-legends-showcase/tree/main" target="_blank" rel="noopener" aria-label="Apex Legends Showcase: source code">Source code</a>
+            <a href="https://apex-legends-showcase.haithamamireh.com/" target="_blank" rel="noopener" aria-label="Apex Legends Showcase: live site">Live site</a>
+          </div>
+        </article>
+        <article class="panel white w3">
+          <h3>IP Lookup</h3>
+          <p>A simple Chrome extension that lets users look up IP addresses and information about them.</p>
+          <p class="tech">HTML, CSS, JavaScript</p>
+          <div class="links">
+            <a href="https://github.com/HaithamAmireh/ip-info-lookup-extension" target="_blank" rel="noopener" aria-label="IP Lookup: source code">Source code</a>
+            <a href="https://chromewebstore.google.com/detail/ip-lookup/eeccnncejmogekbigelkiibmagphcbep" target="_blank" rel="noopener" aria-label="IP Lookup: extension">Extension</a>
+          </div>
+        </article>
+        <article class="panel sky w2">
+          <h3>Upcoming Movies</h3>
+          <p>A Chrome extension that shows the most popular upcoming movies.</p>
+          <p class="tech">HTML, CSS, JavaScript, AWS Lambda</p>
+          <div class="links">
+            <a href="https://github.com/HaithamAmireh/Upcoming-Movies" target="_blank" rel="noopener" aria-label="Upcoming Movies: source code">Source code</a>
+            <a href="https://chromewebstore.google.com/detail/upcoming-movies/bhbmobijnplgigilplbfcgbpihilgaai" target="_blank" rel="noopener" aria-label="Upcoming Movies: extension">Extension</a>
+          </div>
+        </article>
+        <article class="panel ink w2">
+          <h3>FAKEMAL2.0</h3>
+          <p>A simple MyAnimeList clone. It shows the current new shows and the top anime and manga, hosted on AWS.</p>
+          <p class="tech">ReactJS, Tailwind CSS, AWS S3</p>
+          <div class="links">
+            <a href="https://github.com/HaithamAmireh/fakemal2.0" target="_blank" rel="noopener" aria-label="FAKEMAL2.0: source code">Source code</a>
+            <a href="http://fakemalcf.haithamamireh.com/" target="_blank" rel="noopener" aria-label="FAKEMAL2.0: live site">Live site</a>
+          </div>
+        </article>
+        <article class="panel yellow w2">
+          <h3>Apex Legends Champions</h3>
+          <p>An API that returns all legends with their lore.</p>
+          <p class="tech">HTML, CSS, JavaScript, Python (FastAPI), Supabase</p>
+          <div class="links">
+            <a href="https://github.com/HaithamAmireh/apex-legends-champions" target="_blank" rel="noopener" aria-label="Apex Legends Champions: source code">Source code</a>
+          </div>
+        </article>
+        <article class="panel red w6">
+          <h3>Advice Generator</h3>
+          <p>A Frontend Mentor challenge that displays random advice in a nice way.</p>
+          <p class="tech">HTML, CSS, ReactJS, Tailwind CSS</p>
+          <div class="links">
+            <a href="https://github.com/HaithamAmireh/advice-generator-app-main-react" target="_blank" rel="noopener" aria-label="Advice Generator: source code">Source code</a>
+            <a href="https://haithamamireh.github.io/advice-generator-app-main-react/" target="_blank" rel="noopener" aria-label="Advice Generator: live site">Live site</a>
+          </div>
+        </article>
+        </div>
+      </section>
+
+      <section id="contact">
+        <h2>Contact me</h2>
+        <div class="page">
+          <div class="cell night w4">
+            <svg class="skyline" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+            <svg class="swing" aria-hidden="true"></svg>
+            <p class="caption">Meanwhile, high above the city...</p>
+          </div>
+          <a class="panel cell white w2" href="mailto:haithamamireh@gmail.com">
+            <svg class="icon" viewBox="0 0 160 120" aria-hidden="true"><path fill="#fff" d="M12 14H148V108H12Z"/><path fill="#63cdf5" d="M12 108L64 58H96L148 108Z"/><path fill="#d91c28" d="M12 14H148L80 72Z"/><circle fill="#ffc91f" cx="80" cy="66" r="14"/></svg>
+            <h3>Email me</h3>
+            <p class="detail">haithamamireh@gmail.com</p>
+          </a>
+          <a class="panel cell yellow w2" href="tel:+962776520394">
+            <svg class="icon" viewBox="0 0 160 120" aria-hidden="true"><path fill="#d91c28" d="M34 12L58 8L70 38L54 50Q64 72 86 82L98 66L128 78L124 102Q112 116 92 110Q38 92 24 38Q22 20 34 12Z"/><path fill="none" d="M88 34Q104 38 108 54M94 12Q126 18 132 50"/></svg>
+            <h3>Call me</h3>
+            <p class="detail">+962776520394</p>
+          </a>
+          <a class="panel cell red w2" href="Haitham_Hani_Amireh_Resume_2025.pdf" target="_blank" rel="noopener">
+            <svg class="icon" viewBox="34 0 160 120" aria-hidden="true"><path fill="#fff" d="M40 6H100L124 30V114H40Z"/><path fill="#ffc91f" d="M100 6V30H124Z"/><path fill="none" d="M56 48H108M56 66H108M56 84H90"/></svg>
+            <h3>Open CV</h3>
+            <p class="detail">PDF</p>
+          </a>
+          <a class="panel cell blue w2" href="https://github.com/HaithamAmireh" target="_blank" rel="noopener">
+            <svg class="icon" viewBox="0 0 160 120" aria-hidden="true"><path fill="#14102e" d="M14 10H146V92H14Z"/><path fill="#fff" d="M58 92H102L110 112H50Z"/><path fill="none" style="stroke:#63cdf5" d="M58 34L38 51L58 68M102 34L122 51L102 68M88 28L72 74"/></svg>
+            <h3>GitHub</h3>
+            <p class="detail">HaithamAmireh</p>
+          </a>
+        </div>
+        <p class="caption end">To be continued...</p>
+      </section>
+    </main>
+    <svg class="shots" aria-hidden="true"></svg>
+  </body>
 </html>

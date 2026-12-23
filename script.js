@@ -1,256 +1,311 @@
-// ============================================================
-//  INTRO ANIMATION + CHAKRA PARTICLES (Naruto Uzumaki themed)
-//  Spinning naruto.png centerpiece -> flies to hero location
-// ============================================================
 (() => {
-  const PALETTE = ["#a599e9", "#ff628c", "#ff9d76", "#7d6ff2", "#ffffff"];
-  const prefersReduced = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const rad = (deg) => (deg * Math.PI) / 180;
 
-  // ---- Build overlay DOM (no HTML edits needed) ----
-  const overlay = document.createElement("div");
-  overlay.id = "intro-overlay";
-  overlay.innerHTML = `
-    <canvas id="intro-canvas"></canvas>
-    <img id="intro-logo" src="images/naruto.png" alt="" />
-    <div id="intro-name">Haitham Hani Amireh</div>
-  `;
-  document.body.appendChild(overlay);
+  function path(parent, d, attrs = {}) {
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d);
+    p.setAttribute("pathLength", 1);
+    for (const k in attrs) p.setAttribute(k, attrs[k]);
+    parent.appendChild(p);
+    return p;
+  }
 
-  // ---- Canvas particle system (intro only) ----
-  // followEl: element the swirl centers on, so particles orbit the logo
-  // even while it moves.
-  function makeField(canvas, opts) {
-    const ctx = canvas.getContext("2d");
-    let w, h, dpr, particles, raf;
-
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = canvas.width = window.innerWidth * dpr;
-      h = canvas.height = window.innerHeight * dpr;
-      canvas.style.width = window.innerWidth + "px";
-      canvas.style.height = window.innerHeight + "px";
-    }
-    resize();
-    window.addEventListener("resize", resize);
-
-    function center() {
-      if (opts.followEl) {
-        const r = opts.followEl.getBoundingClientRect();
-        return {
-          x: (r.left + r.width / 2) * dpr,
-          y: (r.top + r.height / 2) * dpr,
-        };
+  // Draws a web: straight spokes from (cx, cy) plus rings that sag toward the centre.
+  function web(parent, { cx, cy, angles, radii, reach, sag = 0.86, closed = false }) {
+    const at = (a, r) => [cx + Math.cos(rad(a)) * r, cy + Math.sin(rad(a)) * r];
+    const f = (p) => p.map((n) => n.toFixed(1)).join(" ");
+    const spokes = angles.map((a) => path(parent, `M${cx} ${cy}L${f(at(a, reach))}`));
+    const rings = radii.map((r) => {
+      const stops = closed ? [...angles, angles[0] + 360] : angles;
+      let d = `M${f(at(stops[0], r))}`;
+      for (let i = 1; i < stops.length; i++) {
+        d += `Q${f(at((stops[i - 1] + stops[i]) / 2, r * sag))} ${f(at(stops[i], r))}`;
       }
-      return { x: w / 2, y: h / 2 };
-    }
+      return path(parent, d);
+    });
+    return { spokes, rings, all: [...spokes, ...rings] };
+  }
 
-    function spawn() {
-      const c = center();
-      const angle = Math.random() * Math.PI * 2;
-      const base = Math.min(w, h) * 0.18;
-      const radius = base * (0.6 + Math.random() * 0.9);
-      return {
-        homeAngle: angle,
-        baseRadius: radius,
-        x: c.x + Math.cos(angle) * radius,
-        y: c.y + Math.sin(angle) * radius,
-        size: (1 + Math.random() * 2.5) * dpr,
-        color: PALETTE[(Math.random() * PALETTE.length) | 0],
-        speed: 0.012 + Math.random() * 0.022,
-        wobble: Math.random() * Math.PI * 2,
-      };
-    }
+  const steps = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
 
-    particles = Array.from({ length: opts.count }, spawn);
+  // ---------- static artwork ----------
+  const corners = {
+    "top-right": { cx: 600, cy: 0, angles: [90, 104, 121, 136, 151, 167, 180] },
+    "bottom-left": { cx: 0, cy: 600, angles: [-90, -74, -58, -43, -27, -13, 0] },
+  };
+  const heroWebs = $$(".web").map((svg) => {
+    svg.setAttribute("viewBox", "0 0 600 600");
+    return web(svg, { ...corners[svg.dataset.web], radii: [70, 135, 210, 295, 390, 490], reach: 580 });
+  });
 
-    function frame() {
-      ctx.clearRect(0, 0, w, h);
-      const c = center();
+  const around = (n, offset = 0) => steps(n, (i) => offset + (i * 360) / n);
 
-      for (const p of particles) {
-        p.homeAngle += p.speed;
-        p.wobble += 0.03;
-        const r = p.baseRadius + Math.sin(p.wobble) * 8 * dpr;
-        p.x = c.x + Math.cos(p.homeAngle) * r;
-        p.y = c.y + Math.sin(p.homeAngle) * r;
+  const suit = $(".suit-bg");
+  suit.setAttribute("viewBox", "0 0 1400 900");
+  suit.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  web(suit, { cx: 1080, cy: 120, angles: around(26), radii: steps(15, (i) => 60 + i * 55 + i * i * 3.5), reach: 1700, sag: 0.93, closed: true });
 
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = 0.85;
-        ctx.shadowBlur = 8 * dpr;
-        ctx.shadowColor = p.color;
-        ctx.fill();
+  const panels = $$(".panel").map((el) => {
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "web-corner");
+    svg.setAttribute("viewBox", "0 0 240 240");
+    svg.setAttribute("aria-hidden", "true");
+    el.prepend(svg);
+    return { el, web: web(svg, { cx: 240, cy: 0, angles: [90, 108, 126, 144, 162, 180], radii: [40, 78, 120, 166, 212], reach: 238 }) };
+  });
+
+  // skyline
+  (() => {
+    const svg = $(".skyline");
+    svg.setAttribute("viewBox", "0 0 1200 240");
+    const h = [120, 175, 90, 210, 140, 100, 185, 130, 225, 95, 160, 115, 200, 145, 105, 180];
+    let far = "", near = "", lights = "";
+    h.forEach((v, i) => {
+      const x = i * 75;
+      const n = h[(i * 5 + 3) % h.length] * 0.62;
+      far += `M${x} 240V${240 - v}H${x + 60}V240Z`;
+      near += `M${x + 18} 240V${240 - n}H${x + 80}V240Z`;
+      for (let y = 240 - n + 14; y < 225; y += 22) {
+        for (let c = 0; c < 3; c++) {
+          if ((i * 7 + c * 3 + Math.round(y)) % 4 === 0) lights += `M${x + 28 + c * 16} ${y}h7v10h-7Z`;
+        }
       }
-      ctx.globalAlpha = 1;
-      ctx.shadowBlur = 0;
-      raf = requestAnimationFrame(frame);
-    }
-    raf = requestAnimationFrame(frame);
+    });
+    path(svg, far, { fill: "#143aa6" });
+    path(svg, near, { fill: "#14102e" });
+    path(svg, lights, { fill: "#ffc91f" });
+  })();
 
-    return {
-      stop() {
-        cancelAnimationFrame(raf);
-        window.removeEventListener("resize", resize);
-      },
+  // Swinging hero. The rope hangs from 0,0; the image is turned so its own bit of rope lines up.
+  const swing = $(".swing");
+  const narrow = matchMedia("(max-width: 900px)");
+  const frameSwing = () => {
+    swing.setAttribute("viewBox", narrow.matches ? "720 -60 440 500" : "400 -30 830 470");
+    swing.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  };
+  frameSwing();
+  narrow.addEventListener("change", frameSwing);
+  // arcs around the rope's anchor, trailing behind him as he swings
+  const speedLines = [[372, 14, 30], [420, 17, 31], [470, 15, 31], [520, 16, 30], [566, 13, 29], [612, 11, 24]]
+    .map(([r, a, b]) => {
+      const p = (deg) => `${(-Math.sin(rad(deg)) * r).toFixed(1)} ${(Math.cos(rad(deg)) * r).toFixed(1)}`;
+      return `<path d="M${p(a)}A${r} ${r} 0 0 1 ${p(b)}"/>`;
+    })
+    .join("");
+  swing.innerHTML = `
+    <circle cx="950" cy="225" r="140" fill="#ffc91f"/>
+    <g class="swinger" transform="translate(860 -260)"><g class="pendulum">
+      <g class="speed">${speedLines}</g>
+      <path d="M0 -200V322" stroke="#02051f" stroke-width="5.6"/>
+      <path d="M0 -200V323" stroke="#fcf5ec" stroke-width="3.4"/>
+      <g transform="translate(0 320)"><g class="dangler">
+        <image href="images/hero/swing.webp" width="1122" height="1402" transform="rotate(-8) scale(0.25) translate(-469 0)"/>
+      </g></g>
+    </g></g>`;
+
+  // web strand under the Projects heading
+  const strand = $(".strand");
+  const strandPath = $("path", strand);
+  const pull = { x: 0.5, y: 62 };
+  const drawStrand = () => {
+    const w = strand.clientWidth;
+    strandPath.setAttribute("d", `M-400 20L0 30Q${pull.x * w} ${pull.y} ${w} 30L${w + 400} 20`);
+  };
+  drawStrand();
+  addEventListener("resize", drawStrand);
+
+  // ---------- motion ----------
+  if (!window.gsap || !window.ScrollTrigger) return;
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", (ctx) => {
+    const off = [];
+    const on = (el, type, fn) => {
+      el.addEventListener(type, fn);
+      off.push(() => el.removeEventListener(type, fn));
     };
-  }
+    const undrawn = { strokeDasharray: 1, strokeDashoffset: 1 };
+    const drawn = { strokeDashoffset: 0 };
 
-  // ---- Intro sequence ----
-  function runIntro() {
-    const heroImg = document.querySelector("#hero .hero-content img");
-    const introLogo = document.getElementById("intro-logo");
+    // page load: webs shoot out, the bust swings up, the name lands
+    const intro = gsap.timeline();
+    heroWebs.forEach((w, i) => {
+      intro
+        .fromTo(w.spokes, undrawn, { ...drawn, duration: 0.45, stagger: 0.03, ease: "power3.out" }, i * 0.15)
+        .fromTo(w.rings, undrawn, { ...drawn, duration: 0.5, stagger: 0.06, ease: "power2.inOut" }, 0.3 + i * 0.15);
+    });
+    intro
+      .from(".bust", { yPercent: 110, rotation: 8, transformOrigin: "50% 100%", duration: 0.9, ease: "back.out(1.3)" }, 0.35)
+      .from("h1 span", { scale: 1.7, opacity: 0, transformOrigin: "0% 50%", duration: 0.35, stagger: 0.12, ease: "power4.in" }, 0.3)
+      .from(".bio, .actions", { opacity: 0, duration: 0.4, stagger: 0.1 }, 0.85);
 
-    if (prefersReduced || !heroImg) {
-      overlay.remove();
-      startTerminalAura();
-      return;
+    // eyes follow the pointer, and he leans a little with them
+    const eyes = $$(".eye");
+    const move = {
+      lean: gsap.quickTo(".bust", "x", { duration: 0.7, ease: "power3" }),
+      ex: gsap.quickTo("#eyes", "x", { duration: 0.3, ease: "power3" }),
+      ey: gsap.quickTo("#eyes", "y", { duration: 0.3, ease: "power3" }),
+    };
+    on(window, "pointermove", (e) => {
+      if (scrollY > innerHeight) return;
+      const b = $(".bust").getBoundingClientRect();
+      const dx = gsap.utils.clamp(-1, 1, (e.clientX - (b.left + b.width / 2)) / (innerWidth / 2));
+      const dy = gsap.utils.clamp(-1, 1, (e.clientY - (b.top + b.height * 0.17)) / (innerHeight / 2));
+      move.lean(dx * 8);
+      move.ex(dx * 11);
+      move.ey(dy * 13);
+    });
+    const wave = () =>
+      gsap.fromTo("#hand", { rotation: 0 }, {
+        keyframes: { rotation: [0, -13, 9, -13, 9, 0] },
+        duration: 1.5, ease: "sine.inOut", svgOrigin: "203 752", overwrite: true,
+      });
+    const bubble = gsap.timeline({ paused: true })
+      .fromTo(".bubble", { scale: 0, rotation: -14, svgOrigin: "404 322" }, { scale: 1, rotation: 0, duration: 0.45, ease: "back.out(1.8)" })
+      .to(".bubble", { scale: 0, duration: 0.25, ease: "back.in(1.6)" }, "+=6");
+    gsap.set(".bubble", { scale: 0, svgOrigin: "404 322" });
+    const greet = () => {
+      wave();
+      bubble.restart();
+    };
+    intro.add(greet, 1.2);
+    on($(".bust"), "click", greet);
+
+    // the badge spins up and lights when he fires a web
+    const power = () => {
+      gsap.fromTo(".swirl", { rotation: 0 }, { rotation: 720, svgOrigin: "0 0", duration: 1.1, ease: "power3.out", overwrite: true });
+      gsap.fromTo(".glow", { attr: { r: 74 }, opacity: 1 }, { attr: { r: 128 }, opacity: 0, duration: 0.8, ease: "power2.out", overwrite: true });
+    };
+
+    const squint = (amount = 0.45, hold = 0.12) =>
+      gsap.timeline({ defaults: { transformOrigin: "50% 60%", overwrite: "auto" } })
+        .to(eyes, { scaleY: amount, duration: 0.09 })
+        .to(eyes, { scaleY: 1, duration: 0.25, ease: "back.out(2)" }, `+=${hold}`);
+    const blink = gsap.delayedCall(4, function again() {
+      if (scrollY < innerHeight) squint(0.12, 0.03);
+      blink.restart(true);
+    });
+
+    // click empty space to shoot a web
+    const shots = $(".shots");
+    const burst = `M${steps(22, (i) => {
+      const k = i % 2 ? 0.7 : 1 + (i % 4) * 0.06;
+      const a = rad((i * 360) / 22);
+      return `${(Math.cos(a) * 104 * k).toFixed(1)} ${(Math.sin(a) * 52 * k).toFixed(1)}`;
+    }).join("L")}Z`;
+    // comic lettering beside the splat, kept inside the page edges
+    function thwip(parent, x, y) {
+      const spot = document.createElementNS(NS, "g");
+      const w = document.documentElement.clientWidth;
+      const tx = gsap.utils.clamp(125, Math.max(125, w - 125), x + (x > w - 230 ? -120 : 120));
+      spot.setAttribute("transform", `translate(${tx} ${y < 130 ? y + 70 : y - 62})`);
+      spot.innerHTML = `<g class="thwip"><path d="${burst}"/><text y="12">THWIP!</text></g>`;
+      parent.appendChild(spot);
+      gsap.set(spot.firstChild, { svgOrigin: "0 0" });
+      return spot.firstChild;
     }
-
-    document.body.style.overflow = "hidden";
-    window.scrollTo(0, 0); // ensure hero is where we think it is
-    heroImg.style.visibility = "hidden"; // hide real one until handoff
-
-    const orbit = makeField(document.getElementById("intro-canvas"), {
-      count: 80,
-      followEl: introLogo,
+    on(document, "click", (e) => {
+      if (e.target.closest("a, button, .terminal, .bust") || String(getSelection())) return;
+      const x = e.pageX;
+      const y = e.pageY;
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("stroke", "#fff");
+      g.setAttribute("stroke-width", 3);
+      shots.appendChild(g);
+      while (shots.children.length > 6) shots.firstChild.remove();
+      // the web comes from his raised hand, or from the screen edge once he is out of view
+      const palm = $(".bust").getBoundingClientRect();
+      const handX = palm.left + palm.width * 0.2;
+      const handY = palm.top + palm.height * 0.42;
+      const inView = handY > 0 && handY < innerHeight;
+      const fromX = inView ? handX : x < innerWidth / 2 ? innerWidth : 0;
+      const fromY = scrollY + (inView ? handY : innerHeight);
+      const line = path(g, `M${fromX} ${fromY}Q${(fromX + x) / 2} ${(fromY + y) / 2 + 40} ${x} ${y}`);
+      const turn = Math.random() * 40;
+      const splat = web(g, { cx: x, cy: y, angles: steps(9, (i) => turn + i * 40 + Math.random() * 14), radii: [16, 32, 50], reach: 66, sag: 0.78, closed: true });
+      const word = thwip(g, x, y);
+      squint();
+      power();
+      gsap.timeline({ onComplete: () => g.remove() })
+        .fromTo(line, undrawn, { ...drawn, duration: 0.18, ease: "none" })
+        .fromTo(splat.all, undrawn, { ...drawn, duration: 0.22, ease: "power3.out" })
+        .fromTo(word, { scale: 0, rotation: 25 }, { scale: 1, rotation: -8, duration: 0.3, ease: "back.out(2.4)" }, 0.18)
+        .to(line, { strokeDashoffset: -1, duration: 0.3, ease: "power2.in" }, "+=0.15")
+        .to(g, { opacity: 0, duration: 0.6 }, "+=1.6");
     });
 
-    // continuous spin (matches the site's 5s hero spin, no jump on handoff)
-    const spin = gsap.to(introLogo, {
-      rotate: 360,
-      duration: 5,
-      ease: "none",
-      repeat: -1,
-      transformOrigin: "center",
+    // terminal types itself out
+    const term = gsap.timeline({ scrollTrigger: { trigger: ".terminal", start: "top 70%", once: true } });
+    $$(".cmd").forEach((cmd) => {
+      const typed = $(".typed", cmd);
+      term
+        .from(typed, { clipPath: "inset(0 100% 0 0)", duration: 0.35, ease: `steps(${typed.textContent.length})` })
+        .from(cmd.nextElementSibling.children, { opacity: 0, duration: 0.01, stagger: 0.03 });
     });
 
-    // Precompute the flight target so the move is one smooth tween
-    const from = () => introLogo.getBoundingClientRect();
-    const target = () => heroImg.getBoundingClientRect();
+    // pluckable strand
+    on(strand, "pointermove", (e) => {
+      const r = strand.getBoundingClientRect();
+      gsap.killTweensOf(pull);
+      pull.x = (e.clientX - r.left) / r.width;
+      pull.y = (e.clientY - r.top) * 2 - 30;
+      drawStrand();
+    });
+    on(strand, "pointerleave", () =>
+      gsap.to(pull, { x: 0.5, y: 62, duration: 1.4, ease: "elastic.out(1.2, 0.18)", onUpdate: drawStrand }),
+    );
 
-    const tl = gsap.timeline({
-      defaults: { ease: "power3.inOut" },
-      onComplete: () => {
-        orbit.stop();
-        spin.kill();
-        overlay.remove();
-        heroImg.style.visibility = "";
-        document.body.style.overflow = "";
-        startTerminalAura();
+    // panels slap onto the page; hovering re-spins the web in the corner
+    gsap.set(".panel, .cell", { opacity: 0 });
+    ScrollTrigger.batch(".panel, .cell", {
+      start: "top 88%",
+      once: true,
+      onEnter: (els) =>
+        gsap.fromTo(els,
+          { opacity: 0, scale: 1.12, rotation: (i) => (i % 2 ? 3 : -3) },
+          { opacity: 1, scale: 1, rotation: 0, duration: 0.38, stagger: 0.09, ease: "power3.in", clearProps: "transform" }),
+    });
+    panels.forEach(({ el, web: w }) => {
+      const spin = () =>
+        gsap.timeline({ defaults: { overwrite: true } })
+          .fromTo(w.spokes, undrawn, { ...drawn, duration: 0.3, stagger: 0.03 })
+          .fromTo(w.rings, undrawn, { ...drawn, duration: 0.35, stagger: 0.05 }, 0.12);
+      on(el, "pointerenter", spin);
+    });
+
+    // swing across the skyline with the scroll
+    gsap.timeline({
+      defaults: { ease: "sine.inOut", duration: 1 },
+      scrollTrigger: {
+        trigger: ".night", start: "top 85%", end: "bottom 85%", scrub: 0.8,
+        onUpdate: (self) => {
+          gsap.set(".speed", { scaleX: self.direction, svgOrigin: "0 0" });
+          gsap.timeline({ defaults: { overwrite: true } })
+            .to(".speed", { opacity: Math.min(0.9, Math.abs(self.getVelocity()) / 900), duration: 0.1 })
+            .to(".speed", { opacity: 0, duration: 0.6, overwrite: false }, "+=0.15");
+        },
       },
+    })
+      .fromTo(".swinger", { x: 500, y: -260 }, { x: 870, y: -260 }, 0)
+      .fromTo(".pendulum", { rotation: 30, svgOrigin: "0 0" }, { rotation: -6, svgOrigin: "0 0" }, 0);
+    gsap.fromTo(".dangler", { rotation: -3 }, { rotation: 3, svgOrigin: "0 0", duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+    // spider descends with the scroll
+    gsap.fromTo(".dropper", { y: 40 }, {
+      y: () => innerHeight - 60,
+      ease: "none",
+      scrollTrigger: { start: 0, end: "max", scrub: 0.4, invalidateOnRefresh: true },
     });
 
-    tl
-      // pop in
-      .fromTo(
-        introLogo,
-        { opacity: 0, scale: 0.5 },
-        { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)" },
-        0,
-      )
-      .fromTo(
-        "#intro-name",
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" },
-        0.25,
-      )
-      // brief beat so the orbit registers
-      .to({}, { duration: 0.45 })
-      // fade particles + name, then glide the logo to its hero slot together
-      .to("#intro-canvas", { opacity: 0, duration: 0.6 }, "beat")
-      .to("#intro-name", { opacity: 0, duration: 0.4 }, "beat")
-      .add(() => {
-        const f = from();
-        const t = target();
-        const dx = t.left + t.width / 2 - (f.left + f.width / 2);
-        const dy = t.top + t.height / 2 - (f.top + f.height / 2);
-        const scale = t.width / f.width;
-        gsap.to(introLogo, {
-          x: `+=${dx}`,
-          y: `+=${dy}`,
-          scale,
-          duration: 0.85,
-          ease: "power3.inOut",
-        });
-      }, "beat")
-      // fade the dark backdrop away as the logo settles, revealing the site
-      .to(
-        "#intro-overlay",
-        { backgroundColor: "rgba(20,20,43,0)", duration: 0.7 },
-        "beat+=0.15",
-      )
-      .to("#intro-overlay", { opacity: 0, duration: 0.35 }, ">-0.15");
-  }
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
-  // ============================================================
-  //  TERMINAL AURA: minimal drifting particles contained in the terminal
-  // ============================================================
-  function startTerminalAura() {
-    if (prefersReduced) return;
-    const terminal = document.getElementById("interactive-terminal");
-    if (!terminal) return;
-
-    // canvas lives INSIDE the terminal, clipped to its bounds
-    const canvas = document.createElement("canvas");
-    canvas.id = "terminal-aura";
-    terminal.insertBefore(canvas, terminal.firstChild);
-
-    const ctx = canvas.getContext("2d");
-    let w, h, dpr;
-    const COUNT = 22; // visible but restrained
-
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cw = terminal.clientWidth;
-      const ch = terminal.clientHeight;
-      w = canvas.width = cw * dpr;
-      h = canvas.height = ch * dpr;
-      canvas.style.width = cw + "px";
-      canvas.style.height = ch + "px";
-    }
-    resize();
-    window.addEventListener("resize", resize);
-
-    const particles = Array.from({ length: COUNT }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      size: (1.5 + Math.random() * 3) * dpr,
-      color: Math.random() > 0.5 ? "#a599e9" : "#ff628c",
-      vx: (Math.random() - 0.5) * 0.0009,
-      vy: (Math.random() - 0.5) * 0.0009,
-      phase: Math.random() * Math.PI * 2,
-    }));
-
-    function frame() {
-      ctx.clearRect(0, 0, w, h);
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0 || p.x > 1) p.vx *= -1;
-        if (p.y < 0 || p.y > 1) p.vy *= -1;
-        p.phase += 0.02;
-        const alpha = 0.45 + Math.sin(p.phase) * 0.3; // gentle twinkle
-        ctx.beginPath();
-        ctx.arc(p.x * w, p.y * h, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = Math.max(0, alpha);
-        ctx.shadowBlur = 10 * dpr;
-        ctx.shadowColor = p.color;
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      ctx.shadowBlur = 0;
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", runIntro);
-  } else {
-    runIntro();
-  }
+    return () => {
+      off.forEach((fn) => fn());
+      blink.kill();
+      shots.replaceChildren();
+    };
+  });
 })();
