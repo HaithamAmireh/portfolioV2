@@ -12,6 +12,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
+        with:
+          # keep the GitHub token out of .git/config
+          persist-credentials: false
 
       - name: Copy via SCP to Hetzner
         uses: appleboy/scp-action@v0.1.5
@@ -19,7 +22,8 @@ jobs:
           host: ${{ secrets.HETZNER_HOST }}
           username: ${{ secrets.HETZNER_USER }}
           key: ${{ secrets.HETZNER_SSH_KEY }}
-          source: "./"
+          # only the files the site needs; add new ones here
+          source: "index.html,script.js,styles.css,images,Haitham_Hani_Amireh_Resume_2025.pdf"
           target: ${{ secrets.DEPLOY_PATH }}
 
       - name: Reload nginx on server
