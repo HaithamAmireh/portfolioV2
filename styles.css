@@ -5,7 +5,7 @@
   --yellow: #ffc91f;
   --ink: #14102e;
   --white: #ffffff;
-  --line: 5px;
+  --line: 6px;
   --gutter: clamp(18px, 5vw, 72px);
   --display: "Bowlby One", Impact, sans-serif;
   --body: "Archivo", Arial, sans-serif;
@@ -59,12 +59,40 @@ h1, h2 {
     6px 9px 0 var(--ink);
 }
 
+/* the same three-tone shading on the lettering */
+h1 span, h2 { position: relative; }
+:is(h1 span, h2)::after {
+  content: attr(data-text);
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  text-shadow: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none'%3E%3Cpath fill='%23d3dcf7' d='M0 77Q25 73 50 77T100 77T150 77T200 77V100H0Z'/%3E%3C/svg%3E") 0 0 / 2.4em 100% repeat-x;
+  -webkit-background-clip: text;
+  background-clip: text;
+  pointer-events: none;
+}
+
 h2 { font-size: clamp(2.75rem, 7vw, 5.5rem); }
 
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
 a:hover { text-decoration-thickness: 4px; }
 :focus-visible { outline: 4px solid var(--yellow); outline-offset: 4px; box-shadow: 0 0 0 4px var(--ink); }
 ::selection { background: var(--yellow); color: var(--ink); }
+
+/* comic shading, drawn in script.js */
+.shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.hi { fill: var(--hi); }
+.lo { fill: var(--lo); }
+.tone { stroke: none; }
+.bio, .btn, .caption, .terminal-bar { isolation: isolate; --hi: transparent; --lo: #c9d3f2; }
+.bio, .btn, .terminal-bar { position: relative; }
+.caption.end { position: relative; }
+:is(.bio, .btn, .caption, .terminal-bar) > .shade { z-index: -1; }
+.btn.primary, .caption { --hi: #ffe578; --lo: #e2920e; }
+.terminal-bar { --hi: #487efa; --lo: #11247a; }
+.panel > .shade, .night > .shade { inset: var(--line); width: calc(100% - 2 * var(--line)); height: calc(100% - 2 * var(--line)); clip-path: var(--cut); }
 
 /* webs */
 .web { position: absolute; fill: none; stroke: var(--white); stroke-width: 2.5; stroke-linecap: round; pointer-events: none; overflow: visible; }
@@ -114,7 +142,7 @@ h1 span { display: block; white-space: nowrap; }
 .swirl { fill: none; stroke: #de202c; stroke-width: 12; stroke-linecap: round; }
 .glow { fill: none; stroke: var(--yellow); stroke-width: 12; opacity: 0; }
 .bubble { cursor: default; }
-.bubble path { fill: var(--white); stroke: var(--ink); stroke-width: 9; stroke-linejoin: round; }
+.bubble path:not(.tone) { fill: var(--white); stroke: var(--ink); stroke-width: 9; stroke-linejoin: round; }
 .bubble text { font: 400 54px var(--display); fill: var(--ink); text-anchor: middle; }
 .thwip path { fill: var(--yellow); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
 .thwip text { font: 400 34px var(--display); fill: var(--red); stroke: none; text-anchor: middle; }
@@ -122,6 +150,8 @@ h1 span { display: block; white-space: nowrap; }
 
 /* skills */
 #skills {
+  --hi: #fa4a4a;
+  --lo: #8a0e24;
   background: var(--red);
   clip-path: polygon(0 60px, 100% 0, 100% calc(100% - 60px), 0 100%);
   margin-block: -60px;
@@ -133,8 +163,8 @@ h1 span { display: block; white-space: nowrap; }
 .terminal { margin-top: 36px; background: var(--ink); color: var(--white); border: var(--line) solid var(--ink); font-family: var(--mono); font-size: 1rem; }
 .terminal-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--blue); }
 .terminal-bar i { width: 13px; height: 13px; border-radius: 50%; background: #ff5f56; }
-.terminal-bar i:nth-child(2) { background: #ffbd2e; }
-.terminal-bar i:nth-child(3) { background: #27c93f; }
+.terminal-bar i:nth-of-type(2) { background: #ffbd2e; }
+.terminal-bar i:nth-of-type(3) { background: #27c93f; }
 .terminal-bar span { margin-left: auto; font-size: 0.875rem; }
 .terminal-body { padding: 22px clamp(16px, 3vw, 34px) 30px; }
 .cmd { margin: 0; overflow-wrap: anywhere; }
@@ -182,18 +212,18 @@ h1 span { display: block; white-space: nowrap; }
 .w4 > .web-corner { width: min(300px, 22vw); height: min(300px, 22vw); stroke-width: 2; }
 .w6 > .web-corner { width: 220px; height: 220px; stroke-width: 2; }
 .links a { padding-block: 8px; }
-.red { --fill: var(--red); color: var(--white); }
-.blue { --fill: var(--blue); color: var(--white); }
-.yellow { --fill: var(--yellow); }
-.white { --fill: var(--white); }
-.sky { --fill: var(--sky); }
-.ink { --fill: var(--ink); color: var(--white); }
+.red { --hi: #fa4a4a; --lo: #8a0e24; --fill: var(--red); color: var(--white); }
+.blue { --hi: #487efa; --lo: #11247a; --fill: var(--blue); color: var(--white); }
+.yellow { --hi: #ffe578; --lo: #e2920e; --fill: var(--yellow); }
+.white { --hi: transparent; --lo: #c9d3f2; --fill: var(--white); }
+.sky { --hi: #aae9fd; --lo: #3f9fe0; --fill: var(--sky); }
+.ink { --hi: #3b3280; --lo: #07051a; --fill: var(--ink); color: var(--white); }
 
 /* contact: one more comic page */
 #contact { padding-block: 40px 90px; }
 #contact .page { margin-top: 40px; }
-.night { --fill: var(--blue); position: relative; min-height: 470px; overflow: hidden; }
-.night svg { position: absolute; clip-path: inset(0); }
+.night { --hi: #487efa; --lo: #11247a; --fill: var(--blue); position: relative; min-height: 470px; overflow: hidden; }
+.night svg:not(.shade) { position: absolute; clip-path: inset(0); }
 .skyline { left: var(--line); right: var(--line); bottom: var(--line); width: calc(100% - 2 * var(--line)); height: 42%; }
 .swing { inset: var(--line); width: calc(100% - 2 * var(--line)); height: calc(100% - 2 * var(--line)); }
 .caption { width: fit-content; margin: 0; padding: 8px 16px; background: var(--yellow); color: var(--ink); border: 4px solid var(--ink); font-weight: 800; }
