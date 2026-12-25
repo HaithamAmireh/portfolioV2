@@ -57,16 +57,70 @@
     return { el, web: web(svg, { cx: 240, cy: 0, angles: [90, 108, 126, 144, 162, 180], radii: [40, 78, 120, 166, 212], reach: 238 }) };
   });
 
+  // Comic shading: a lit band on edges facing the light (top left) and a ragged
+  // shadow on the edges facing away. Drawn at real size so the ink never stretches.
+  const LIGHT = [-0.62, -0.78];
+  const wobble = (seed) => (t) =>
+    0.5 + 0.24 * Math.sin(t * 0.031 + seed) + 0.17 * Math.sin(t * 0.083 + seed * 2.3) + 0.09 * Math.sin(t * 0.19 + seed * 4.1);
+  const corner = (token, size) =>
+    [...token.matchAll(/([+-]?)\s*([\d.]+)(px|%)/g)].reduce((sum, [, sign, n, unit]) => sum + (sign === "-" ? -1 : 1) * (unit === "%" ? (n / 100) * size : +n), 0);
+  function shade(el, seed, [lit, dark]) {
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "shade");
+    svg.setAttribute("aria-hidden", "true");
+    el.prepend(svg);
+    const draw = () => {
+      const w = svg.clientWidth;
+      const h = svg.clientHeight;
+      if (!w || !h) return;
+      const cut = getComputedStyle(svg).clipPath;
+      const pts = cut.startsWith("polygon")
+        ? cut.slice(8, -1).split(/,(?![^(]*\))/).map((pair) => {
+            const [x, y] = pair.trim().match(/calc\([^)]*\)|\S+/g);
+            return [corner(x, w), corner(y, h)];
+          })
+        : [[0, 0], [w, 0], [w, h], [0, h]];
+      const bands = { hi: "", lo: "" };
+      pts.forEach(([x1, y1], i) => {
+        const [x2, y2] = pts[(i + 1) % pts.length];
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        if (len < 1) return;
+        const ux = (x2 - x1) / len;
+        const uy = (y2 - y1) / len;
+        const facing = uy * LIGHT[0] - ux * LIGHT[1];
+        const depth = facing > 0 ? lit : dark;
+        const noise = wobble(seed + i * 1.7);
+        const n = Math.max(6, Math.round(len / 7));
+        let d = `M${x1} ${y1}L${x2} ${y2}`;
+        for (let k = n; k >= 0; k--) {
+          const t = (k / n) * len;
+          const in_ = depth * (0.35 + 0.9 * noise(t));
+          d += `L${(x1 + ux * t - uy * in_).toFixed(1)} ${(y1 + uy * t + ux * in_).toFixed(1)}`;
+        }
+        bands[facing > 0 ? "hi" : "lo"] += `${d}Z`;
+      });
+      svg.innerHTML = `<path class="hi" d="${bands.hi}"/><path class="lo" d="${bands.lo}"/>`;
+    };
+    draw();
+    new ResizeObserver(draw).observe(svg);
+  }
+  $$(".panel").forEach((el, i) => shade(el, i * 2.1, [11, 24]));
+  $$(".night, .bio").forEach((el, i) => shade(el, 5 + i, [10, 15]));
+  $$(".btn, .caption, .terminal-bar").forEach((el, i) => shade(el, 9 + i * 1.3, [4, 7]));
+  shade($("#skills"), 3, [26, 60]);
+
   // skyline
   (() => {
     const svg = $(".skyline");
     svg.setAttribute("viewBox", "0 0 1200 240");
     const h = [120, 175, 90, 210, 140, 100, 185, 130, 225, 95, 160, 115, 200, 145, 105, 180];
-    let far = "", near = "", lights = "";
+    let far = "", near = "", lights = "", farDark = "", nearLit = "";
     h.forEach((v, i) => {
       const x = i * 75;
       const n = h[(i * 5 + 3) % h.length] * 0.62;
       far += `M${x} 240V${240 - v}H${x + 60}V240Z`;
+      farDark += `M${x + 40 + (i % 3) * 4} 240V${240 - v}H${x + 60}V240Z`;
+      nearLit += `M${x + 18} 240V${240 - n}H${x + 80}v5H${x + 24}V240Z`;
       near += `M${x + 18} 240V${240 - n}H${x + 80}V240Z`;
       for (let y = 240 - n + 14; y < 225; y += 22) {
         for (let c = 0; c < 3; c++) {
@@ -75,7 +129,9 @@
       }
     });
     path(svg, far, { fill: "#143aa6" });
+    path(svg, farDark, { fill: "#11247a" });
     path(svg, near, { fill: "#14102e" });
+    path(svg, nearLit, { fill: "#3b3280" });
     path(svg, lights, { fill: "#ffc91f" });
   })();
 
@@ -97,6 +153,9 @@
     .join("");
   swing.innerHTML = `
     <circle cx="950" cy="225" r="140" fill="#ffc91f"/>
+    <path fill="#e2920e" d="M1040 118A140 140 0 1 1 836 306Q880 338 950 330Q1010 322 1040 268Q1072 200 1040 118Z"/>
+    <path fill="#ffe578" d="M822 200A132 132 0 0 1 930 95Q876 126 858 156T822 200Z"/>
+    <circle cx="950" cy="225" r="140" fill="none" stroke="#14102e" stroke-width="5"/>
     <g class="swinger" transform="translate(860 -260)"><g class="pendulum">
       <g class="speed">${speedLines}</g>
       <path d="M0 -200V322" stroke="#02051f" stroke-width="5.6"/>
